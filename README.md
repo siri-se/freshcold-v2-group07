@@ -1,0 +1,57 @@
+# FreshCold-v2: Starter Legacy Codebase (ColdStore-v1)
+**Project Codename:** `FreshCold-v2`  
+**Target Scenario:** Smart Logistics & Cold-Chain Warehouse Evolution  
+**Courses:** ENGSE209 (Software Evolution & Maintenance) & ENGSE210 (Software Project Management)  
+**Institution:** Software Engineering, Rajamangala University of Technology Lanna (RMUTL)
+
+---
+
+## 1. ข้อมูลภาพรวมของระบบมรดก (System Overview)
+ไฟล์ `coldstore_legacy.py` เป็นซอร์สโค้ดระบบบริหารคลังสินค้าควบคุมอุณหภูมิ (Cold-Chain Warehouse) ดั้งเดิมของบริษัท *FreshLogistics Solutions* ซึ่งพัฒนาขึ้นในรูปแบบ **Monolithic Script (สคริปต์เดี่ยว)** มีการเก็บข้อมูลลงในไฟล์ `coldstore_data.json`
+
+ระบบนี้ถูกออกแบบขึ้นมาโดยขาดการวางสถาปัตยกรรมซอฟต์แวร์ที่ดี ก่อให้เกิด **หนี้ทางเทคนิค (Technical Debt)** จำนวนมาก เพื่อให้นักศึกษาใช้เป็นโจทย์ตั้งต้นในการสืบค้น (Archaeology), ทำความเข้าใจโค้ด (Program Comprehension), ทำการวัดผลคุณภาพ (Metrics Assessment), และวางแผนผ่าตัดสถาปัตยกรรม (Refactoring) ตลอดภาคการศึกษา
+
+---
+
+## 2. วิธีการติดตั้งและรันระบบ (Quick Start)
+
+### 2.1 สภาพแวดล้อมที่ต้องการ
+* Python 3.10 หรือ Python 3.11+
+* ไม่มี external dependencies พิเศษ (ใช้เพียง Standard Library: `sys`, `os`, `json`, `time`, `datetime`, `random`)
+
+### 2.2 คำสั่งการเรียกใช้งาน
+```bash
+# 1. รันระบบผ่าน Terminal หรือ Command Prompt
+python coldstore_legacy.py
+```
+เมื่อรันคำสั่ง ระบบจะตรวจสอบไฟล์ `coldstore_data.json` หากไม่พบ ระบบจะทำการสร้างข้อมูลพรีเซตจำลอง (Mock Data) สำหรับวัคซีน COVID-19, วัคซีนไข้หวัดใหญ่, ยาอินซูลิน และปลาแซลมอนแช่แข็งขึ้นมาให้อัตโนมัติ
+
+---
+
+## 3. รายการหนี้ทางเทคนิคและข้อบกพร่องที่ซ่อนอยู่ในระบบ (Hidden Technical Debts)
+
+เพื่อประกอบการทำ **LAB-ENGSE209-W01 (Software Archaeology)** นักศึกษาควรสังเกตและชี้เป้าประเด็นวิกฤตต่อไปนี้:
+
+1. **Global State & Tight Coupling (Smell: Global Variable Abuse):**
+   * มีการประกาศ `global_inventory`, `global_sensors` ไว้ระดับบนสุดของไฟล์ และเรียกใช้คำสั่ง `global` ในทุกฟังก์ชัน ทำให้ไม่สามารถทำ Unit Test แยกส่วนได้ และเสี่ยงต่อการเกิด Side Effects
+2. **Missing Architectural Layers (Smell: God Script / Monolith):**
+   * ตรรกะส่วนติดต่อผู้ใช้ (`print`, `input`), ตรรกะทางธุรกิจ (การคำนวณราคา, การเช็คอุณหภูมิ), และตรรกะการจัดเก็บข้อมูล (`open`, `json.dump`) ถูกเขียนปะปนอยู่ในฟังก์ชันเดียวกัน ละเมิดหลักการ *Single Responsibility Principle (SRP)*
+3. **Unsafe Data Persistence (Smell: Data Corruption Vulnerability):**
+   * ฟังก์ชัน `save_data_to_disk()` ใช้คำสั่ง `open(..., 'w')` เขียนทับไฟล์ตรง ๆ หากไฟดับหรือโปรแกรมแครชขณะเขียน จะทำให้ไฟล์ฐานข้อมูลกลายเป็น 0 bytes และข้อมูลหายทั้งหมด (ไม่มี Atomic File Writing)
+4. **Concurrency & Race Condition Blindspot (Smell: Double Allocation Bug):**
+   * ฟังก์ชัน `process_outbound_order()` ตรวจสอบจำนวนสต็อกแล้วทำการหน่วงเวลาจำลอง (`time.sleep(0.5)`) ก่อนตัดยอดสต็อก หากมีผู้ใช้งานสองคนตัดสต็อกพร้อมกัน จะทำให้ยอดติดลบหรือตัดของชิ้นเดียวกันซ้ำซ้อน
+5. **No Domain Model & Data Typing:**
+   * ข้อมูลสินค้าถูกเก็บเป็น Primitive Dictionary ธรรมดา ไม่มีการใช้ Class, Dataclass หรือ Type Hinting ทำให้เสี่ยงต่อการพิมพ์คีย์ผิดและเกิด `KeyError` ในช่วง Runtime
+6. **Zero Automated Tests:**
+   * ระบบไม่มีไฟล์ชุดทดสอบอัตโนมัติ (`test_*.py`) แม้แต่ตัวเดียว
+
+---
+
+## 4. โครงสร้างไฟล์ในชุด Starter Pack
+```text
+starter_legacy_codebase/
+│
+├── coldstore_legacy.py       # ซอร์สโค้ดระบบมรดกหลัก (Monolithic Codebase)
+├── coldstore_data.json       # ไฟล์จัดเก็บข้อมูลฐานข้อมูล (สร้างขึ้นอัตโนมัติเมื่อรัน)
+└── README.md                 # คู่มือและคำอธิบายสถาปัตยกรรมตั้งต้น
+```
