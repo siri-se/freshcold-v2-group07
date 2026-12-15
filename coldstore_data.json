@@ -1,0 +1,58 @@
+{
+    "VAC-COV-001": {
+        "name": "COVID-19 mRNA Vaccine Lot #A1",
+        "category": "VACCINE",
+        "quantity": 1500,
+        "unit": "vial",
+        "price_per_unit": 450.0,
+        "zone_id": "FREEZER-Z1",
+        "temp_min": -25.0,
+        "temp_max": -18.0,
+        "mfg_date": "2026-08-15",
+        "base_expiry_date": "2027-02-15",
+        "current_expiry_date": "2027-02-15",
+        "degradation_penalty_hours": 24
+    },
+    "VAC-FLU-002": {
+        "name": "Influenza Quadrivalent Vaccine Lot #B4",
+        "category": "VACCINE",
+        "quantity": 3350,
+        "unit": "dose",
+        "price_per_unit": 180.0,
+        "zone_id": "CHILL-Z2",
+        "temp_min": 2.0,
+        "temp_max": 8.0,
+        "mfg_date": "2026-09-01",
+        "base_expiry_date": "2027-09-01",
+        "current_expiry_date": "2027-09-01",
+        "degradation_penalty_hours": 0
+    },
+    "INS-GLA-003": {
+        "name": "Insulin Glargine Pen Cartridges",
+        "category": "MEDICINE",
+        "quantity": 800,
+        "unit": "box",
+        "price_per_unit": 620.0,
+        "zone_id": "CHILL-Z2",
+        "temp_min": 2.0,
+        "temp_max": 8.0,
+        "mfg_date": "2026-07-20",
+        "base_expiry_date": "2028-07-20",
+        "current_expiry_date": "2028-07-20",
+        "degradation_penalty_hours": 0
+    },
+    "SAL-NOR-004": {
+        "name": "Atlantic Salmon Premium Fillet",
+        "category": "FOOD",
+        "quantity": 450,
+        "unit": "kg",
+        "price_per_unit": 550.0,
+        "zone_id": "FREEZER-Z1",
+        "temp_min": -22.0,
+        "temp_max": -18.0,
+        "mfg_date": "2026-10-10",
+        "base_expiry_date": "2027-04-10",
+        "current_expiry_date": "2027-04-10",
+        "degradation_penalty_hours": 24
+    }
+}
